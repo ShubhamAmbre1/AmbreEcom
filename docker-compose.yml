@@ -1,0 +1,23 @@
+services:
+  eureka:
+    build: ./eurekaServer
+    container_name: ecom-eureka
+    ports:
+      - "8761:8761"
+
+  redis:
+    image: redis:latest
+    container_name: ecom-redis
+    ports:
+      - "6379:6379"
+
+  api-gateway:
+    build: ./apiGateway
+    container_name: ecom-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      EUREKA_URL: http://eureka:8761/eureka/
+      CORE_URL: http://host.docker.internal:8081
+    depends_on:
+      - eureka
