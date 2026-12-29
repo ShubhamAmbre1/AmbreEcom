@@ -32,7 +32,7 @@ public class UserDetailsImpl implements UserDetails {
         return user.getUsername();
     }
 
-    public Long getId(){ return user.getId(); }
+    public Long getUserId(){ return user.getUserId(); }
 
     @Override
     public boolean isAccountNonExpired() {

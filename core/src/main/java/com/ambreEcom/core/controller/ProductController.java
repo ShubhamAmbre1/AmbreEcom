@@ -41,8 +41,8 @@ public class ProductController {
     }
 
     @DeleteMapping("deleteProduct/{productId}")
-    public ResponseEntity<Map<String, String>> deleteProduct(@PathVariable Long productId) {
-        Map<String, String> response = productService.deleteProduct(productId);
+    public ResponseEntity<Map<String, Object>> deleteProduct(@PathVariable Long productId) throws IOException {
+        Map<String, Object> response = productService.deleteProduct(productId);
         return ResponseEntity.ok(response);
     }
 }

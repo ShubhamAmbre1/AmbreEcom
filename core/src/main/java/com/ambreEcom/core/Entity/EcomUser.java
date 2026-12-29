@@ -16,10 +16,13 @@ public class EcomUser implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long userId;
 
     @Column(unique = true, nullable = false)
     private String username;
+
+    @Column(unique = true)
+    private String fullName;
 
     @Column(nullable = false)
     private String password;

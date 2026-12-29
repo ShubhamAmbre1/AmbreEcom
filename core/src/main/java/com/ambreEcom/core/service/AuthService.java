@@ -71,8 +71,8 @@ public class AuthService {
                 new UsernamePasswordAuthenticationToken(request.username(), request.password()));
 
         UserDetailsImpl user = (UserDetailsImpl) auth.getPrincipal();
-        String accessToken = jwtService.generateAccessToken(user.getUsername(), user.getAuthorities());
-        String refreshToken = refreshTokenService.create(user.getId());
+        String accessToken = jwtService.generateAccessToken(user.getUsername(), user.getAuthorities(), user.getUserId());
+        String refreshToken = refreshTokenService.create(user.getUserId());
         List<String> roles = user.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .toList();
@@ -85,7 +85,7 @@ public class AuthService {
         EcomUser user = userRepo.findById(rotated.userId())
                 .orElseThrow(() -> new InvalidRefreshTokenException("User no longer exists"));
 
-        String accessToken = jwtService.generateAccessToken(user.getUsername(), List.of("ROLE_"+user.getRole()));
+        String accessToken = jwtService.generateAccessToken(user.getUsername(), List.of("ROLE_"+user.getRole()), user.getUserId());
         return new AuthResponse(accessToken, rotated.refreshToken(), user.getUsername(), "ROLE_"+user.getRole());
     }
 

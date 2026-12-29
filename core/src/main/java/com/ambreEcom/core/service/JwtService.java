@@ -25,20 +25,21 @@ public class JwtService {
     }
 
     // existing signature, still used by login
-    public String generateAccessToken(String username, Collection<? extends GrantedAuthority> authorities) {
+    public String generateAccessToken(String username, Collection<? extends GrantedAuthority> authorities, Long userId) {
         List<String> roles = authorities.stream()
                 .map(GrantedAuthority::getAuthority)
                 .toList();
-        return generateAccessToken(username, roles);
+        return generateAccessToken(username, roles, userId);
     }
 
     // new overload, used by refresh
-    public String generateAccessToken(String username, List<String> roles) {
+    public String generateAccessToken(String username, List<String> roles, Long userId) {
         Instant now = Instant.now();
 
         return Jwts.builder()
                 .subject(username)
                 .claim("roles", roles)
+                .claim("userId", userId)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plus(expiration)))
                 .signWith(privateKey, Jwts.SIG.RS256)

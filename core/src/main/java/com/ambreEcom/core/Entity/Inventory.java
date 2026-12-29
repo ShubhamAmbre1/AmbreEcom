@@ -12,7 +12,7 @@ import java.sql.Timestamp;
 
 @Getter
 @Setter
-@Entity(name="INVENTORY")
+@Entity
 public class Inventory {
 
     @Id

@@ -9,7 +9,7 @@ import java.sql.Timestamp;
 
 @Getter
 @Setter
-@Entity(name="PRODUCTS")
+@Entity
 public class Products {
 
     @Id

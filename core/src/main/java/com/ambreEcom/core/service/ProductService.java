@@ -6,6 +6,7 @@ import com.ambreEcom.core.dto.ProductRequest;
 import com.ambreEcom.core.dto.ProductResponse;
 import com.ambreEcom.core.exception.ResponseStatusException;
 import com.ambreEcom.core.repository.ProductRepo;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -108,15 +109,24 @@ public class ProductService {
         );
     }
 
-    public Map<String, String> deleteProduct(Long productId) {
+    @Transactional
+    public Map<String, Object> deleteProduct(Long productId) throws IOException{
         Products product = productRepo.findById(productId)
                 .orElseThrow(() -> new ResponseStatusException("Product not found"));
+
+        String filename = Path.of(product.getImageUrl()).getFileName().toString();
+        Path file = uploadDir.resolve(filename);
+
+        Files.deleteIfExists(file);
+
+        //Check if the product has any pending orders before deleting it
+
 
         productRepo.delete(product);
 
         return Map.of(
                 "message", "Product deleted successfully",
-                "isSuccess", "true"
+                "isSuccess", true
         );
     }
 }
