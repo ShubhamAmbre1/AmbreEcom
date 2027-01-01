@@ -1,0 +1,48 @@
+<section class="profile-page">
+  <header class="page-heading">
+    <div><p class="eyebrow">YOUR ACCOUNT</p><h2>Profile</h2><p>Manage your personal information and preferences.</p></div>
+  </header>
+
+  <div class="profile-layout">
+    <aside class="profile-summary">
+      <div class="avatar">{{ initials }}</div>
+      <h3>{{ profile.name }}</h3>
+      <p>{{ profile.email }}</p>
+      <span class="member-badge"><i class="bi bi-person-check" aria-hidden="true"></i> Customer account</span>
+
+      <div class="account-stats">
+        <div><strong>1</strong><span>Order</span></div>
+        <div><strong>{{ savedProductCount }}</strong><span>Saved items</span></div>
+      </div>
+
+      <nav class="profile-links" aria-label="Account links">
+        <a routerLink="/orders"><i class="bi bi-box-seam" aria-hidden="true"></i> My orders</a>
+        <a routerLink="/wishlist"><i class="bi bi-heart" aria-hidden="true"></i> Wishlist</a>
+      </nav>
+    </aside>
+
+    <div class="profile-content">
+      <section class="profile-card">
+        <header class="card-heading">
+          <div><h3>Personal information</h3><p>Update the details associated with your account.</p></div>
+          <i class="bi bi-person-lines-fill" aria-hidden="true"></i>
+        </header>
+        @if (saved) { <p class="saved-message"><i class="bi bi-check-circle" aria-hidden="true"></i> Your changes are saved in this demo.</p> }
+
+        <form (ngSubmit)="saveProfile()">
+          <label>Full name<input name="name" [(ngModel)]="profile.name" (ngModelChange)="saved = false" required></label>
+          <label>Email address<input name="email" type="email" [(ngModel)]="profile.email" (ngModelChange)="saved = false" required></label>
+          <label>Phone number<input name="phone" type="tel" [(ngModel)]="profile.phone" (ngModelChange)="saved = false"></label>
+          <label>Delivery address<input name="address" [(ngModel)]="profile.address" (ngModelChange)="saved = false"></label>
+          <button type="submit"><i class="bi bi-check2" aria-hidden="true"></i> Save changes</button>
+        </form>
+      </section>
+
+      <section class="security-card">
+        <div class="security-icon"><i class="bi bi-shield-lock" aria-hidden="true"></i></div>
+        <div><h3>Account security</h3><p>Keep your sign-in details up to date.</p></div>
+        <a routerLink="/login">Manage sign-in <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      </section>
+    </div>
+  </div>
+</section>

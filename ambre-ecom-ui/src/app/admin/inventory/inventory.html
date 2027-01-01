@@ -1,0 +1,94 @@
+<section class="inventory-page">
+  <header class="page-heading">
+    <div><p class="eyebrow">STORE MANAGEMENT</p><h2>Inventory</h2><p>Manage products and keep stock up to date.</p></div>
+    <button class="add-product-button" type="button" (click)="openAddModal()" [disabled]="loadingProducts">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i> Add product
+    </button>
+  </header>
+
+  <div class="inventory-summary">
+    <div><span>Total products</span><strong>{{ products.length }}</strong></div>
+    <div><span>Low stock</span><strong>{{ lowStockCount }}</strong><small>Below 5 units</small></div>
+  </div>
+
+  <section class="panel">
+    <div class="panel-heading"><div><h3>Product stock</h3><p>Current quantity and price for each product.</p></div></div>
+    @if (deleteError()) { <p class="save-error" role="alert">{{ deleteError() }}</p> }
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Product</th><th>SKU</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+        <tbody>
+          @for (product of products; track product.id) {
+            <tr>
+              <td class="product-cell"><img [src]="product.image" [alt]="product.name"><span>{{ product.name }}</span></td>
+              <td>{{ product.sku || '—' }}</td><td>{{ product.category }}</td>
+              <td>{{ product.price | currency:'INR':'symbol':'1.0-0' }}</td>
+              <td><span class="stock-badge" [class.low-stock]="product.stock < 5">{{ product.stock }} {{ product.stock === 1 ? 'left' : 'in stock' }}</span></td>
+              <td class="actions">
+                <button class="text-button" type="button" (click)="editProduct(product)">Edit</button>
+                <button class="text-button delete-button" type="button" (click)="deleteProduct(product)" [disabled]="deletingProductId() !== null">
+                  {{ deletingProductId() === product.id ? 'Deleting…' : 'Delete' }}
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td class="empty-row" colspan="6">
+              {{ loadingProducts ? 'Loading products…' : loadError || 'No products in inventory. Add a product to get started.' }}
+            </td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>
+
+@if (modalOpen()) {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <section class="product-modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading" (click)="$event.stopPropagation()">
+      <header class="modal-heading">
+        <div><p class="eyebrow">INVENTORY</p><h2 id="modal-heading">{{ editingId === null ? 'Add a product' : 'Edit product' }}</h2><p>{{ editingId === null ? 'Enter product details and choose an image from your computer.' : 'Update product details. The current image will be kept.' }}</p></div>
+        <button class="close-button" type="button" aria-label="Close" (click)="closeModal()">×</button>
+      </header>
+
+      <form class="product-form" (ngSubmit)="saveProduct()">
+        <label>Product name<input name="name" [(ngModel)]="form.name" placeholder="e.g. Wireless Headphones" required></label>
+        <label>Category
+          <select name="category" [(ngModel)]="form.category">
+            <option>Electronics</option><option>Fashion</option><option>Home &amp; Living</option><option>Accessories</option>
+          </select>
+        </label>
+        <label>Price (₹)<input name="price" type="number" min="0" [(ngModel)]="form.price" placeholder="0.00" required></label>
+        <label>Available stock<input name="stock" type="number" min="0" step="1" [(ngModel)]="form.stock" placeholder="0" required></label>
+        <label class="description-field">Description<textarea name="description" rows="3" [(ngModel)]="form.description" placeholder="Describe the product for customers" required></textarea></label>
+
+        @if (editingId === null) {
+          <div class="image-field">
+            <span class="field-label">Product image</span>
+            <div class="image-picker">
+              @if (imagePreview) {
+                <img [src]="imagePreview" [alt]="form.name || 'Product image preview'">
+              } @else {
+                <i class="bi bi-image" aria-hidden="true"></i>
+              }
+              <label class="file-button">
+                <i class="bi bi-upload" aria-hidden="true"></i>
+                {{ readingImage() ? 'Loading image…' : selectedImage ? selectedImage.name : 'Choose image from PC' }}
+                <input type="file" accept="image/jpeg,image/png" (change)="onImageSelected($event)">
+              </label>
+              <small>JPG or PNG · up to 5 MB</small>
+            </div>
+            @if (imageError()) { <p class="image-error">{{ imageError() }}</p> }
+          </div>
+        }
+        @if (saveError()) { <p class="save-error" role="alert">{{ saveError() }}</p> }
+
+        <footer class="form-actions">
+          <button class="cancel-button" type="button" (click)="closeModal()" [disabled]="savingProduct()">Cancel</button>
+          <button class="save-button" type="submit" [disabled]="readingImage() || savingProduct()">
+            {{ savingProduct() ? (editingId === null ? 'Adding product…' : 'Updating product…') : editingId === null ? 'Add product' : 'Save changes' }}
+          </button>
+        </footer>
+      </form>
+    </section>
+  </div>
+}

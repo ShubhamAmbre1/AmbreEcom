@@ -1,0 +1,32 @@
+:host { display: block; min-height: 100vh; color: #252525; font-family: var(--font-body, Arial, sans-serif); }
+.portal-layout { min-height: 100vh; display: grid; grid-template-columns: 220px minmax(0, 1fr); background: #f7f8fa; }
+.sidebar { position: sticky; top: 0; height: 100vh; padding: 24px 16px; display: flex; flex-direction: column; gap: 5px; background: #fff; border-right: 1px solid #e1e4e9; }
+.brand { margin: 0 8px 32px; color: #202a44; text-decoration: none; font-size: 21px; font-weight: 700; }
+.nav-label { margin: 0 10px 8px; color: #858b96; font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+.sidebar nav, .sidebar-bottom { display: flex; flex-direction: column; gap: 4px; }
+.sidebar nav a, .sidebar-bottom a, .sidebar-bottom button { padding: 11px 10px; border-radius: 6px; color: #4a5060; text-decoration: none; font-size: 15px; transition: background .15s, color .15s; }
+.sidebar nav a:hover, .sidebar-bottom a:hover { background: #f5f7fa; }
+.sidebar nav a.active { background: #edf2f9; color: #234a8a; font-weight: 600; }
+.sidebar-bottom { margin-top: auto; border-top: 1px solid #e7e8eb; padding-top: 12px; }
+.sidebar-bottom button { width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.sidebar-bottom button:hover { background: #f5f7fa; }
+.sidebar-bottom button:disabled { cursor: wait; opacity: .7; }
+.logout-error { margin: 0; padding: 8px 10px; color: #a12622; font-size: 13px; }
+.main-shell { min-width: 0; }
+.topbar { position: sticky; z-index: 4; top: 0; min-height: 66px; padding: 12px 30px; display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,.96); border-bottom: 1px solid #e1e4e9; }
+.topbar h1 { margin: 0; font-size: 22px; font-weight: 600; }
+.topbar span { color: #747b87; font-size: 14px; }
+.topbar .user-name { display: inline-flex; align-items: center; gap: 8px; color: #315b91; font-weight: 600; }
+.topbar .user-name i { font-size: 18px; }
+.page-content { max-width: 1500px; padding: 26px 30px; }
+:where(a, button, input, select):focus-visible { outline: 2px solid #7894bd; outline-offset: 2px; }
+@media (max-width: 650px) {
+  .portal-layout { display: block; }
+  .sidebar { position: static; width: 100%; height: auto; padding: 12px; flex-direction: row; align-items: center; gap: 8px; overflow-x: auto; border-right: 0; border-bottom: 1px solid #e1e4e9; }
+  .brand { margin: 0 8px 0 2px; white-space: nowrap; font-size: 17px; }
+  .nav-label, .sidebar-bottom { display: none; }
+  .sidebar nav { flex-direction: row; gap: 2px; }
+  .sidebar nav a { padding: 9px 8px; white-space: nowrap; font-size: 13px; }
+  .topbar { min-height: 54px; padding: 10px 14px; }
+  .page-content { padding: 18px 13px; }
+}

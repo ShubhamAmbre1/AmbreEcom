@@ -1,0 +1,120 @@
+/* You can add global styles to this file, and also import other style files */
+:root {
+  --font-body: 'Outfit', Arial, sans-serif;
+  --font-heading: 'Space Grotesk', 'Outfit', Arial, sans-serif;
+  --color-text: #202a44;
+  --color-muted: #747b87;
+  --color-primary: #315b91;
+}
+
+body {
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.order-success-backdrop {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  padding: 20px;
+  display: grid;
+  place-items: center;
+  background: rgba(22, 30, 43, .48);
+}
+
+.order-success-dialog {
+  position: relative;
+  width: min(420px, 100%);
+  padding: 36px 28px 28px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .2);
+  text-align: center;
+}
+
+.order-success-dialog > i {
+  display: block;
+  margin-bottom: 14px;
+  color: #39734b;
+  font-size: 42px;
+}
+
+.order-success-dialog h2 {
+  margin: 6px 0 10px;
+  color: #202a44;
+  font-size: 25px;
+}
+
+.order-success-dialog > p:not(.eyebrow) {
+  margin: 0 0 20px;
+  color: #687383;
+  font-size: 14px;
+}
+
+.order-success-dialog .primary-button {
+  width: 100%;
+}
+
+.modal-info .stock-note { margin: 6px 0 15px; color: #39734b; font-size: 13px; }
+.modal-info .stock-note.limited-stock { color: #a56326; }
+.modal-info .stock-note.out-of-stock { color: #a43e48; }
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+}
+
+.order-id, .customer-cell, .date-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+
+.order-id { color: #315b91; font-size: 12px; font-weight: 700; }
+.order-id i { color: #8d9aac; font-size: 15px; }
+.customer-cell { color: #38475a; font-weight: 550; }
+.customer-avatar {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  color: #315b91;
+  background: #eaf1f8;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.date-cell { color: #738092; font-size: 12px; }
+.date-cell i { color: #a0a9b5; }
+.amount-cell { color: #26364a; font-weight: 700; white-space: nowrap; }
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border: 1px solid #e7ebef;
+  border-radius: 99px;
+  color: #667487;
+  background: #f8fafb;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: #8d9aaa; }
+.status-confirmed { border-color: #d8e9df; color: #26734d; background: #eff8f2; }
+.status-confirmed .status-dot { background: #34a36a; }
+.status-processing { border-color: #f1e2c8; color: #9a6a22; background: #fff8eb; }
+.status-processing .status-dot { background: #d69a3c; }
+.status-delivered { border-color: #d9e3f3; color: #42669b; background: #f0f5fc; }
+.status-delivered .status-dot { background: #6388bd; }
+.status-cancelled { border-color: #f0d7d9; color: #a13d47; background: #fff2f2; }
+.status-cancelled .status-dot { background: #d0646d; }

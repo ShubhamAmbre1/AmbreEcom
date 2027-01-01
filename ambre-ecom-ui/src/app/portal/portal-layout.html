@@ -1,0 +1,41 @@
+<div class="portal-layout">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/products">Ambre Ecom</a>
+    <!-- <p class="nav-label">{{ isAdmin ? 'ADMIN' : 'CUSTOMER' }}</p> -->
+
+    <nav>
+      @if (isAdmin) {
+        <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
+        <a routerLink="/admin/orders" routerLinkActive="active">Orders</a>
+        <a routerLink="/admin/inventory" routerLinkActive="active">Inventory</a>
+      } @else {
+        <a routerLink="/products" routerLinkActive="active">Products</a>
+        <a routerLink="/orders" routerLinkActive="active">My orders</a>
+        <a routerLink="/wishlist" routerLinkActive="active">Wishlist</a>
+        <a routerLink="/profile" routerLinkActive="active">My profile</a>
+      }
+    </nav>
+
+    <div class="sidebar-bottom">
+      <!-- @if (isAdmin) {
+        <a routerLink="/products">Customer view</a>
+      } -->
+      @if (logoutError) {
+        <p class="logout-error" role="alert">{{ logoutError }}</p>
+      }
+      <button type="button" (click)="signOut()" [disabled]="signingOut">
+        {{ signingOut ? 'Signing out...' : 'Sign out' }}
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-shell">
+    <header class="topbar">
+      <h1>{{ isAdmin ? 'Admin' : 'My account' }}</h1>
+      <span class="user-name"><i class="bi bi-person-circle" aria-hidden="true"></i>{{ username }}</span>
+    </header>
+    <main class="page-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

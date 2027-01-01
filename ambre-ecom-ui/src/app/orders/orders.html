@@ -1,0 +1,71 @@
+<section>
+  <div class="page-heading">
+    <div><h2>{{ isAdmin ? 'Orders' : 'My orders' }}</h2><p>{{ isAdmin ? 'Orders placed by customers.' : 'Your recent purchases.' }}</p></div>
+  </div>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <div>
+        <p class="table-kicker">{{ isAdmin ? 'FULFILLMENT' : 'YOUR ACTIVITY' }}</p>
+        <h3>{{ isAdmin ? 'Order history' : 'Purchase history' }}</h3>
+        <p class="table-description">{{ isAdmin ? 'Track customer purchases and fulfillment status.' : 'Everything you have ordered, all in one place.' }}</p>
+      </div>
+      <span class="order-count"><i class="bi bi-receipt" aria-hidden="true"></i>{{ displayedOrders().length }} {{ displayedOrders().length === 1 ? 'order' : 'orders' }}</span>
+    </div>
+    <div class="table-wrap">
+      <table class="orders-table">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            @if (isAdmin) { <th>Customer</th> }
+            <th>Items</th><th>Total</th><th>Status</th><th class="actions-heading"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (order of displayedOrders(); track order.id) {
+            <tr>
+              <td><span class="order-id"><i class="bi bi-receipt-cutoff" aria-hidden="true"></i>{{ order.id }}</span></td>
+              @if (isAdmin) {
+                <td>
+                  <span class="customer-cell">
+                    <span class="customer-avatar" aria-hidden="true">{{ order.customer.slice(0, 1) }}</span>
+                    <span>{{ order.customer }}</span>
+                  </span>
+                </td>
+              }
+              <td class="items-cell" [title]="order.items">{{ order.items }}</td>
+              <td class="amount-cell">{{ order.total | currency:'INR':'symbol':'1.0-0' }}</td>
+              <td>
+                <span class="status-pill" [class.status-confirmed]="order.status === 'Confirmed'" [class.status-processing]="order.status === 'Processing'" [class.status-delivered]="order.status === 'Delivered'" [class.status-cancelled]="order.status === 'Cancelled'">
+                  <span class="status-dot"></span>{{ order.status }}
+                </span>
+              </td>
+              <td class="actions-cell">
+                <button class="details-button" type="button" [attr.aria-label]="'View details for ' + order.id" (click)="showDetails(order)">
+                  Details <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td class="empty" [attr.colspan]="isAdmin ? 6 : 5">
+              <span>{{ loading() ? 'Loading orders…' : loadError() || 'No orders found.' }}</span>
+            </td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>
+
+@if (selectedOrder(); as order) {
+  <div class="backdrop" (click)="selectedOrder.set(null)">
+    <section class="details-panel" role="dialog" aria-modal="true" aria-labelledby="order-heading" (click)="$event.stopPropagation()">
+      <button class="close" type="button" aria-label="Close" (click)="selectedOrder.set(null)">×</button>
+      <h2 id="order-heading">Order {{ order.id }}</h2>
+      @if (isAdmin) { <p><strong>Customer:</strong> {{ order.customer }}</p> }
+      <p><strong>Items:</strong> {{ order.items }}</p>
+      <p><strong>Status:</strong> {{ order.status }}</p>
+      <p><strong>Total:</strong> {{ order.total | currency:'INR':'symbol':'1.0-0' }}</p>
+    </section>
+  </div>
+}

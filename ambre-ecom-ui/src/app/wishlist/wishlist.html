@@ -1,0 +1,32 @@
+<section class="wishlist-page">
+  <header class="page-heading">
+    <div><p class="eyebrow">YOUR ACCOUNT</p><h2>Wishlist</h2><p class="heading-copy">Products you have saved for later.</p></div>
+    <span class="saved-count">{{ products().length }} saved</span>
+  </header>
+
+  @if (products().length) {
+    <div class="wishlist-grid">
+      @for (product of products(); track product.id) {
+        <article class="wishlist-card">
+          <img [src]="product.image" [alt]="product.name" loading="lazy">
+          <div class="wishlist-info">
+            <span>{{ product.category }}</span>
+            <h3>{{ product.name }}</h3>
+            <strong>{{ product.price | currency:'INR':'symbol':'1.0-0' }}</strong>
+            <div class="wishlist-actions">
+              <button type="button" class="remove-button" (click)="remove(product.id)">Remove</button>
+              <a routerLink="/products">Browse products</a>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="empty-state">
+      <i class="bi bi-heart" aria-hidden="true"></i>
+      <h3>Your wishlist is empty</h3>
+      <p>Save products you like and find them here later.</p>
+      <a routerLink="/products">Browse products</a>
+    </div>
+  }
+</section>

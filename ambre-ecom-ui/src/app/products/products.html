@@ -1,0 +1,181 @@
+<section class="products-page">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">THE AMBRE STORE</p>
+      <h2>Products</h2>
+      <p class="heading-copy">Find something useful for your everyday.</p>
+    </div>
+    <button class="cart-button" type="button" (click)="cartOpen.set(true)">
+      <i class="bi bi-bag" aria-hidden="true"></i>
+      My cart <span>{{ cartCount }}</span>
+    </button>
+  </header>
+
+  <section class="catalog">
+    <div class="catalog-tools">
+      <label class="search-box">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input name="search" type="search" placeholder="Search products" [(ngModel)]="searchQuery">
+      </label>
+      <label class="sort-box">
+        <span>Sort by</span>
+        <select name="sort" [(ngModel)]="sortBy">
+          <option value="featured">Featured</option>
+          <option value="price-low">Price: low to high</option>
+          <option value="price-high">Price: high to low</option>
+        </select>
+      </label>
+    </div>
+
+    <nav class="category-filters" aria-label="Filter products by category">
+      @for (category of categories; track category) {
+        <button type="button" [class.active]="selectedCategory === category" (click)="selectedCategory = category">
+          {{ category }}
+        </button>
+      }
+    </nav>
+
+    <div class="results-line">
+      <span>{{ visibleProducts.length }} products</span>
+      <span>Prices shown in INR</span>
+    </div>
+
+    @if (loadError) {
+      <p class="catalog-error" role="alert">{{ loadError }}</p>
+    }
+
+    @if (visibleProducts.length) {
+      <div class="product-grid">
+        @for (product of visibleProducts; track product.id) {
+          <article class="product-card">
+            <div class="product-image">
+              <button class="image-button" type="button" [attr.aria-label]="'View ' + product.name" (click)="selectedProduct.set(product)">
+                <img [src]="product.image" [alt]="product.name" loading="lazy">
+              </button>
+              @if (product.label) { <span class="product-label">{{ product.label }}</span> }
+              <button
+                class="save-button"
+                type="button"
+                [class.saved]="isSaved(product.id)"
+                [attr.aria-label]="isSaved(product.id) ? 'Remove saved product' : 'Save product'"
+                (click)="toggleSaved(product.id)">
+                <i [class]="isSaved(product.id) ? 'bi bi-heart-fill' : 'bi bi-heart'" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <div class="product-info">
+              <div class="product-category">{{ product.category }}</div>
+              <button class="product-name" type="button" (click)="selectedProduct.set(product)">{{ product.name }}</button>
+              <p class="product-description">{{ product.description }}</p>
+              <div class="rating"><i class="bi bi-star-fill" aria-hidden="true"></i> {{ product.rating }} <span>({{ product.reviews }} reviews)</span></div>
+              <div class="product-bottom">
+                <div class="price">
+                  <strong>{{ product.price | currency:'INR':'symbol':'1.0-0' }}</strong>
+                  @if (product.originalPrice) { <del>{{ product.originalPrice | currency:'INR':'symbol':'1.0-0' }}</del> }
+                </div>
+                <button class="add-button" type="button" [disabled]="product.stock === 0" (click)="addToCart(product)">
+                  <i class="bi bi-plus-lg" aria-hidden="true"></i> Add
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        @if (loadingProducts) {
+          <h3>Loading products…</h3>
+        } @else if (loadError) {
+          <h3>Products are unavailable</h3>
+        } @else {
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <h3>No matching products</h3>
+          <p>Try a different search or category.</p>
+          <button type="button" (click)="searchQuery = ''; selectedCategory = 'All'">Clear filters</button>
+        }
+      </div>
+    }
+  </section>
+</section>
+
+@if (selectedProduct(); as product) {
+  <div class="modal-backdrop" (click)="selectedProduct.set(null)">
+    <section class="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-heading" (click)="$event.stopPropagation()">
+      <button class="close-button" type="button" aria-label="Close product details" (click)="selectedProduct.set(null)">×</button>
+      <img class="modal-image" [src]="product.image" [alt]="product.name">
+      <div class="modal-info">
+        <p class="eyebrow">{{ product.category }}</p>
+        <h2 id="product-heading">{{ product.name }}</h2>
+        <section class="description-section">
+          <h3>Description</h3>
+          <p>{{ product.description }}</p>
+        </section>
+        <div class="rating"><i class="bi bi-star-fill" aria-hidden="true"></i> {{ product.rating }} <span>({{ product.reviews }} reviews)</span></div>
+        <strong class="modal-price">{{ product.price | currency:'INR':'symbol':'1.0-0' }}</strong>
+        <p class="stock-note" [class.limited-stock]="stockStatus(product) === 'limited'" [class.out-of-stock]="stockStatus(product) === 'out-of-stock'">
+          {{ stockStatus(product) === 'available' ? 'Available' : stockStatus(product) === 'limited' ? 'Limited stock' : 'Out of stock' }}
+        </p>
+        <button class="primary-button" type="button" [disabled]="product.stock === 0" (click)="addToCart(product)">Add to cart</button>
+      </div>
+    </section>
+  </div>
+}
+
+@if (cartOpen()) {
+  <button class="drawer-backdrop" type="button" aria-label="Close cart" (click)="cartOpen.set(false)"></button>
+}
+<aside class="cart-drawer" [class.open]="cartOpen()" [attr.aria-hidden]="!cartOpen()">
+  <header class="drawer-header">
+    <div><p class="eyebrow">YOUR CART</p><h2>My cart <span>({{ cartCount }})</span></h2></div>
+    <button class="close-button" type="button" aria-label="Close cart" (click)="cartOpen.set(false)">×</button>
+  </header>
+  @if (cartLoading()) {
+    <div class="empty-cart"><h3>Loading your cart…</h3></div>
+  } @else if (cartItems().length) {
+    <div class="cart-items">
+      @for (item of cartItems(); track item.productId) {
+        <article class="cart-item">
+          <img [src]="item.image" [alt]="item.productName">
+          <div class="cart-item-info">
+            <strong>{{ item.productName }}</strong>
+            <span>{{ item.price | currency:'INR':'symbol':'1.0-0' }}</span>
+            <div class="quantity-control">
+              <button type="button" [disabled]="cartBusy()" [attr.aria-label]="'Remove one ' + item.productName" (click)="changeQuantity(item.productId, -1)">−</button>
+              <span>{{ item.quantity }}</span>
+              <button type="button" [disabled]="cartBusy()" [attr.aria-label]="'Add one ' + item.productName" (click)="changeQuantity(item.productId, 1)">+</button>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+    <footer class="cart-footer">
+      <div><span>Subtotal</span><strong>{{ cartTotal() | currency:'INR':'symbol':'1.0-0' }}</strong></div>
+      <p>Shipping is calculated at checkout.</p>
+      @if (cartError()) { <p class="cart-error" role="alert">{{ cartError() }}</p> }
+      @if (checkoutError()) { <p class="cart-error" role="alert">{{ checkoutError() }}</p> }
+      <button type="button" class="primary-button" [disabled]="cartBusy()" (click)="placeOrder()">
+        {{ cartBusy() ? 'Processing payment…' : 'Place order' }}
+      </button>
+    </footer>
+  } @else {
+    <div class="empty-cart">
+      <i class="bi bi-bag" aria-hidden="true"></i>
+      <h3>Your cart is empty</h3>
+      <p>{{ cartLoading() ? 'Loading your cart…' : cartError() || 'Add a product to get started.' }}</p>
+      <button type="button" class="primary-button" (click)="cartOpen.set(false)">Browse products</button>
+    </div>
+  }
+</aside>
+
+@if (orderSuccess()) {
+  <div class="order-success-backdrop" (click)="dismissOrderConfirmation()">
+    <section class="order-success-dialog" role="dialog" aria-modal="true" aria-labelledby="order-success-heading" (click)="$event.stopPropagation()">
+      <button class="close-button" type="button" aria-label="Close order confirmation" (click)="dismissOrderConfirmation()">×</button>
+      <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+      <p class="eyebrow">ORDER CONFIRMED</p>
+      <h2 id="order-success-heading">Order placed!</h2>
+      <p role="status">{{ orderSuccess() }}</p>
+      <button type="button" class="primary-button" (click)="dismissOrderConfirmation()">Continue shopping</button>
+    </section>
+  </div>
+}

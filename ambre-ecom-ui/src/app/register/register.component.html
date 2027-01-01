@@ -1,0 +1,125 @@
+<main class="auth-page">
+  <section class="auth-shell">
+    <aside class="auth-brand-panel">
+      <a class="brand-lockup" routerLink="/login" aria-label="Ambre Ecom home">
+        <span class="brand-icon"><i class="bi bi-bag-heart-fill" aria-hidden="true"></i></span>
+        <span>ambre<span class="brand-lockup-accent">.</span></span>
+      </a>
+
+      <div class="brand-message">
+        <p class="brand-eyebrow">GOOD THINGS START HERE</p>
+        <h2>A little more you<br>in every day.</h2>
+        <p>Create your account to save favorites, follow orders, and enjoy a smoother shopping experience.</p>
+      </div>
+
+      <div class="brand-note">
+        <span class="brand-note-icon"><i class="bi bi-stars" aria-hidden="true"></i></span>
+        <span><strong>Make yourself at home.</strong><small>Your personal shopping space is just a few details away.</small></span>
+      </div>
+      <span class="brand-decoration brand-decoration-one" aria-hidden="true"></span>
+      <span class="brand-decoration brand-decoration-two" aria-hidden="true"></span>
+    </aside>
+
+    <section class="auth-form-panel" aria-labelledby="register-heading">
+      <div class="auth-form-content">
+        <p class="form-eyebrow">JOIN AMBRE</p>
+        <h1 id="register-heading">Create your account</h1>
+        <p class="form-intro">A few details and you’re ready to go.</p>
+
+        @if (errorMessage) {
+          <div class="auth-alert" role="alert">
+            <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+            {{ errorMessage }}
+          </div>
+        }
+
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
+          <div class="field-group">
+            <label for="register-username">Username</label>
+            <input
+              id="register-username"
+              type="text"
+              autocomplete="username"
+              placeholder="Choose a username"
+              formControlName="username"
+              [attr.aria-invalid]="registerForm.controls.username.touched && registerForm.controls.username.invalid"
+              aria-describedby="username-error">
+            @if (registerForm.controls.username.touched && registerForm.controls.username.invalid) {
+              <small id="username-error" class="field-error">Enter a valid username (3–30 letters, numbers, dots or underscores).</small>
+            }
+          </div>
+
+          <div class="field-group">
+            <label for="register-password">Password</label>
+            <div class="password-control">
+              <input
+                id="register-password"
+                [type]="showPassword ? 'text' : 'password'"
+                autocomplete="new-password"
+                placeholder="Create a password"
+                formControlName="password"
+                [attr.aria-invalid]="registerForm.controls.password.touched && registerForm.controls.password.invalid"
+                aria-describedby="register-password-error">
+              <button
+                class="password-toggle"
+                type="button"
+                [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+                [attr.aria-pressed]="showPassword"
+                (click)="showPassword = !showPassword">
+                <i [class]="showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'" aria-hidden="true"></i>
+              </button>
+            </div>
+            @if (registerForm.controls.password.touched && registerForm.controls.password.invalid) {
+              <small id="register-password-error" class="field-error">Password is required.</small>
+            }
+          </div>
+
+          <div class="field-group">
+            <label for="register-confirm-password">Confirm password</label>
+            <input
+              id="register-confirm-password"
+              [type]="showPassword ? 'text' : 'password'"
+              autocomplete="new-password"
+              placeholder="Enter your password again"
+              formControlName="confirmPassword"
+              [attr.aria-invalid]="registerForm.controls.confirmPassword.touched && registerForm.hasError('passwordMismatch')"
+              aria-describedby="confirm-password-error">
+            @if (registerForm.controls.confirmPassword.touched && registerForm.hasError('passwordMismatch')) {
+              <small id="confirm-password-error" class="field-error">Your passwords don’t match.</small>
+            }
+          </div>
+
+          <label class="show-password-option">
+            <input type="checkbox" [checked]="showPassword" (change)="showPassword = !showPassword">
+            <span>Show password</span>
+          </label>
+
+          <button type="submit" class="auth-button" [disabled]="loading">
+            @if (loading) {
+              <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+              Creating account…
+            } @else {
+              Create account <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            }
+          </button>
+        </form>
+
+        <!--
+        <div class="auth-divider"><span>OR SIGN UP WITH</span></div>
+
+        <div class="social-actions">
+          <button type="button" class="social-button" (click)="registerWithGoogle()">
+            <i class="bi bi-google" aria-hidden="true"></i> Google
+          </button>
+          <button type="button" class="social-button" (click)="registerWithGithub()">
+            <i class="bi bi-github" aria-hidden="true"></i> GitHub
+          </button>
+        </div>
+        -->
+
+        <p class="auth-switch">Already have an account? <a routerLink="/login">Sign in</a></p>
+        <p class="auth-legal">By continuing, you agree to our <span>Terms</span> and <span>Privacy Policy</span>.</p>
+      </div>
+    </section>
+  </section>
+</main>
