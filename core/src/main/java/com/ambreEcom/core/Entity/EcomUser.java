@@ -30,5 +30,13 @@ public class EcomUser implements Serializable {
     @Column(nullable = false)
     private String role;
 
+    @Column(unique = true)
+    private String email;
+
+    @Column
+    private String address;
+
+    @Column
+    private String phoneNumber;
 
 }

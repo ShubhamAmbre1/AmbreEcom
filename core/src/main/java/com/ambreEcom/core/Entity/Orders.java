@@ -29,4 +29,7 @@ public class Orders {
     private Timestamp orderDate;
     private String status;
 
+    private String razorPayOrderId;
+    private String razorPayPaymentId;
+
 }
