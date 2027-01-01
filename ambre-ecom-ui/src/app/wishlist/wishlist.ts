@@ -18,11 +18,29 @@ export class Wishlist implements OnInit {
     this.catalog.products().filter(product => this.wishlist.productIds().has(product.id))
   );
 
+  get loading(): boolean {
+    return this.wishlist.loading() || this.catalog.loading();
+  }
+
+  get error(): string {
+    return this.wishlist.error() || this.catalog.loadError();
+  }
+
   ngOnInit(): void {
     this.catalog.load();
+    this.wishlist.load();
   }
 
   remove(productId: number): void {
     this.wishlist.toggle(productId);
+  }
+
+  wishlistPending(productId: number): boolean {
+    return this.wishlist.isPending(productId);
+  }
+
+  retry(): void {
+    this.catalog.load();
+    this.wishlist.retryLoad();
   }
 }

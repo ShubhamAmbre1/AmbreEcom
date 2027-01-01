@@ -68,6 +68,7 @@ describe('Products', () => {
       items: [],
       totalPrice: 0
     });
+    http.expectOne('http://localhost:8080/core/wishlist').flush([]);
     const product = component.products[0];
 
     component.selectedProduct.set(product);
@@ -128,6 +129,7 @@ describe('Products', () => {
       }],
       totalPrice: 4998
     });
+    http.expectOne('http://localhost:8080/core/wishlist').flush([]);
 
     component.changeQuantity(1, -1);
     const updateRequest = http.expectOne('http://localhost:8080/core/cart/updateQuantity/1');
@@ -236,6 +238,7 @@ describe('Products', () => {
       }],
       totalPrice: 2499
     });
+    http.expectOne('http://localhost:8080/core/wishlist').flush([]);
     component.placeOrder();
 
     http.expectOne('http://localhost:8080/core/orders/placeOrder').flush({
@@ -251,6 +254,37 @@ describe('Products', () => {
     expect(component.cartItems()).toHaveLength(1);
     expect(component.cartBusy()).toBe(false);
     expect(component.orderSuccess()).toBe('');
+  });
+
+  it('persists wishlist add and remove actions through the API', async () => {
+    const fixture = TestBed.createComponent(Products);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    http.expectOne('http://localhost:8080/core/cart/getCart').flush({
+      items: [],
+      totalPrice: 0
+    });
+    http.expectOne('http://localhost:8080/core/wishlist').flush([]);
+
+    component.toggleSaved(1);
+    const addRequest = http.expectOne(request =>
+      request.url === 'http://localhost:8080/core/wishlist' &&
+      request.params.get('productId') === '1'
+    );
+    expect(addRequest.request.method).toBe('POST');
+    expect(addRequest.request.body).toBeNull();
+    expect(addRequest.request.headers.get('Authorization')).toBe('Bearer test-access-token');
+    addRequest.flush('Product added to wishlist successfully.');
+    expect(component.isSaved(1)).toBe(true);
+
+    component.toggleSaved(1);
+    const removeRequest = http.expectOne(request =>
+      request.url === 'http://localhost:8080/core/wishlist' &&
+      request.params.get('productId') === '1'
+    );
+    expect(removeRequest.request.method).toBe('DELETE');
+    removeRequest.flush('Product removed from wishlist successfully.');
+    expect(component.isSaved(1)).toBe(false);
   });
 
   it('filters the catalog by category and search text', () => {
@@ -269,6 +303,7 @@ describe('Products', () => {
       items: [],
       totalPrice: 0
     });
+    http.expectOne('http://localhost:8080/core/wishlist').flush([]);
     const component = fixture.componentInstance;
     component.selectedProduct.set(component.products[0]);
     fixture.detectChanges();
@@ -295,6 +330,7 @@ describe('Products', () => {
       items: [],
       totalPrice: 0
     });
+    http.expectOne('http://localhost:8080/core/wishlist').flush([]);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain(
@@ -328,6 +364,7 @@ describe('Products', () => {
       items: [],
       totalPrice: 0
     });
+    http.expectOne('http://localhost:8080/core/wishlist').flush([]);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain(updatedDescription);

@@ -40,6 +40,9 @@ tbody tr:hover { background: #f8fafc; }
 .sales-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #6b91b9, #315b91); }
 .recent-orders { margin-top: 16px; }
 .recent-orders-table th, .recent-orders-table td { padding-right: 16px; padding-left: 16px; }
+.dashboard-error { margin: 0 0 12px; color: #a43e48; font-size: 13px; }
+.dashboard-empty { padding: 22px 14px; color: #7d8998; text-align: center; }
+.recent-order-items { min-width: 170px; max-width: 300px; }
 @media (max-width: 800px) { .summary-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 520px) {
   .summary-grid { gap: 8px; }

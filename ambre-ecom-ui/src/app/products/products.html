@@ -43,6 +43,9 @@
     @if (loadError) {
       <p class="catalog-error" role="alert">{{ loadError }}</p>
     }
+    @if (wishlistError) {
+      <p class="catalog-error" role="alert">{{ wishlistError }}</p>
+    }
 
     @if (visibleProducts.length) {
       <div class="product-grid">
@@ -57,6 +60,7 @@
                 class="save-button"
                 type="button"
                 [class.saved]="isSaved(product.id)"
+                [disabled]="isWishlistPending(product.id)"
                 [attr.aria-label]="isSaved(product.id) ? 'Remove saved product' : 'Save product'"
                 (click)="toggleSaved(product.id)">
                 <i [class]="isSaved(product.id) ? 'bi bi-heart-fill' : 'bi bi-heart'" aria-hidden="true"></i>

@@ -61,6 +61,8 @@ body {
 .modal-info .stock-note { margin: 6px 0 15px; color: #39734b; font-size: 13px; }
 .modal-info .stock-note.limited-stock { color: #a56326; }
 .modal-info .stock-note.out-of-stock { color: #a43e48; }
+.profile-error { margin: 0 0 13px; color: #a43e48; font-size: 13px; }
+.profile-card form button:disabled { cursor: wait; opacity: .65; }
 
 button, input, select, textarea {
   font: inherit;

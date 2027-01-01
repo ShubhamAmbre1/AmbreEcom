@@ -52,6 +52,7 @@ export class Products implements OnInit {
   ngOnInit(): void {
     this.catalog.load();
     this.loadCart();
+    this.wishlist.load();
   }
 
   get visibleProducts(): Product[] {
@@ -173,6 +174,14 @@ export class Products implements OnInit {
 
   isSaved(productId: number): boolean {
     return this.wishlist.productIds().has(productId);
+  }
+
+  isWishlistPending(productId: number): boolean {
+    return this.wishlist.isPending(productId) || this.wishlist.loading();
+  }
+
+  get wishlistError(): string {
+    return this.wishlist.error();
   }
 
   stockStatus(product: Product): 'available' | 'limited' | 'out-of-stock' {

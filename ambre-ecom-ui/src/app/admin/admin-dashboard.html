@@ -5,10 +5,10 @@
   </div>
 
   <div class="summary-grid">
-    <article><span>Total sales</span><strong>₹2,61,700</strong><small>Last 6 months</small></article>
-    <article><span>Total orders</span><strong>86</strong><small>All time</small></article>
-    <article><span>Pending orders</span><strong>7</strong><small>Need attention</small></article>
-    <article><span>Low-stock products</span><strong>1</strong><small>Below 5 units</small></article>
+    <article><span>Total sales</span><strong>{{ totalSales() | currency:'INR':'symbol':'1.0-0' }}</strong><small>Last 6 months</small></article>
+    <article><span>Total orders</span><strong>{{ totalOrders() }}</strong><small>All time</small></article>
+    <article><span>Pending orders</span><strong>{{ pendingOrders() }}</strong><small>Need attention</small></article>
+    <article><span>Low-stock products</span><strong>{{ lowStockProducts() }}</strong><small>Below 5 units</small></article>
   </div>
 
   <section class="panel">
@@ -19,13 +19,14 @@
       </div>
       <span class="period-chip"><i class="bi bi-calendar3" aria-hidden="true"></i> Last 6 months</span>
     </div>
+    @if (loadError()) { <p class="dashboard-error" role="alert">{{ loadError() }}</p> }
     <div class="table-wrap">
       <table class="sales-table">
         <thead><tr><th>Month</th><th>Orders</th><th>Revenue</th></tr></thead>
         <tbody>
-          @for (month of monthlySales; track month.month) {
+          @for (month of monthlySales(); track month.month) {
             <tr>
-              <td><span class="month-name"><span class="month-dot" [class.peak-month]="month.sales === topMonthlySales"></span>{{ month.month }}</span></td>
+              <td><span class="month-name"><span class="month-dot" [class.peak-month]="month.sales === topMonthlySales() && month.sales > 0"></span>{{ month.month }}</span></td>
               <td><span class="orders-total"><i class="bi bi-receipt" aria-hidden="true"></i>{{ month.orders }} <small>orders</small></span></td>
               <td>
                 <div class="revenue-cell">
@@ -34,6 +35,8 @@
                 </div>
               </td>
             </tr>
+          } @empty {
+            <tr><td class="dashboard-empty" colspan="3">{{ loading() ? 'Loading dashboard data…' : 'No monthly sales data available.' }}</td></tr>
           }
         </tbody>
       </table>
@@ -50,9 +53,9 @@
     </div>
     <div class="table-wrap">
       <table class="recent-orders-table">
-        <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th></tr></thead>
+        <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
         <tbody>
-          @for (order of recentOrders; track order.id) {
+          @for (order of recentOrders(); track order.id) {
             <tr>
               <td><span class="order-id"><i class="bi bi-receipt-cutoff" aria-hidden="true"></i>{{ order.id }}</span></td>
               <td>
@@ -61,14 +64,16 @@
                   <span>{{ order.customer }}</span>
                 </span>
               </td>
-              <td><span class="date-cell"><i class="bi bi-calendar3" aria-hidden="true"></i>{{ order.date }}</span></td>
+              <td class="recent-order-items" [title]="order.items">{{ order.items || '—' }}</td>
               <td class="amount-cell">{{ order.total | currency:'INR':'symbol':'1.0-0' }}</td>
               <td>
-                <span class="status-pill" [class.status-confirmed]="order.status === 'Confirmed'" [class.status-processing]="order.status === 'Processing'" [class.status-delivered]="order.status === 'Delivered'">
+                <span class="status-pill" [class.status-confirmed]="order.status === 'Confirmed'" [class.status-processing]="order.status === 'Processing'" [class.status-delivered]="order.status === 'Delivered'" [class.status-cancelled]="order.status === 'Cancelled'">
                   <span class="status-dot"></span>{{ order.status }}
                 </span>
               </td>
             </tr>
+          } @empty {
+            <tr><td class="dashboard-empty" colspan="5">{{ loading() ? 'Loading recent orders…' : 'No recent orders available.' }}</td></tr>
           }
         </tbody>
       </table>

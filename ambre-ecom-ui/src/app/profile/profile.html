@@ -6,12 +6,12 @@
   <div class="profile-layout">
     <aside class="profile-summary">
       <div class="avatar">{{ initials }}</div>
-      <h3>{{ profile.name }}</h3>
-      <p>{{ profile.email }}</p>
+      <h3>{{ profile().fullName }}</h3>
+      <p>{{ profile().email }}</p>
       <span class="member-badge"><i class="bi bi-person-check" aria-hidden="true"></i> Customer account</span>
 
       <div class="account-stats">
-        <div><strong>1</strong><span>Order</span></div>
+        <div><strong>{{ profile().orderCount }}</strong><span>Orders</span></div>
         <div><strong>{{ savedProductCount }}</strong><span>Saved items</span></div>
       </div>
 
@@ -27,15 +27,22 @@
           <div><h3>Personal information</h3><p>Update the details associated with your account.</p></div>
           <i class="bi bi-person-lines-fill" aria-hidden="true"></i>
         </header>
-        @if (saved) { <p class="saved-message"><i class="bi bi-check-circle" aria-hidden="true"></i> Your changes are saved in this demo.</p> }
+        @if (loading()) {
+          <p role="status">Loading profile…</p>
+        } @else if (error()) {
+          <p class="profile-error" role="alert">{{ error() }}</p>
+        } @else {
+        @if (saved()) { <p class="saved-message" role="status"><i class="bi bi-check-circle" aria-hidden="true"></i> Your profile was updated.</p> }
+        @if (saveError()) { <p class="profile-error" role="alert">{{ saveError() }}</p> }
 
         <form (ngSubmit)="saveProfile()">
-          <label>Full name<input name="name" [(ngModel)]="profile.name" (ngModelChange)="saved = false" required></label>
-          <label>Email address<input name="email" type="email" [(ngModel)]="profile.email" (ngModelChange)="saved = false" required></label>
-          <label>Phone number<input name="phone" type="tel" [(ngModel)]="profile.phone" (ngModelChange)="saved = false"></label>
-          <label>Delivery address<input name="address" [(ngModel)]="profile.address" (ngModelChange)="saved = false"></label>
-          <button type="submit"><i class="bi bi-check2" aria-hidden="true"></i> Save changes</button>
+          <label>Full name<input name="name" [ngModel]="profile().fullName" (ngModelChange)="updateProfileField('fullName', $event)" required></label>
+          <label>Email address<input name="email" type="email" [ngModel]="profile().email" (ngModelChange)="updateProfileField('email', $event)" required></label>
+          <label>Phone number<input name="phone" type="tel" [ngModel]="profile().phoneNumber" (ngModelChange)="updateProfileField('phoneNumber', $event)"></label>
+          <label>Delivery address<input name="address" [ngModel]="profile().address" (ngModelChange)="updateProfileField('address', $event)"></label>
+          <button type="submit" [disabled]="saving()"><i class="bi bi-check2" aria-hidden="true"></i> {{ saving() ? 'Saving…' : 'Save changes' }}</button>
         </form>
+        }
       </section>
 
       <section class="security-card">

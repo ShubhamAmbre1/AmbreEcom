@@ -4,7 +4,12 @@
     <span class="saved-count">{{ products().length }} saved</span>
   </header>
 
-  @if (products().length) {
+  @if (error) {
+    <p class="wishlist-error" role="alert">{{ error }}</p>
+    <button class="retry-button" type="button" (click)="retry()">Try again</button>
+  } @else if (loading) {
+    <div class="empty-state" role="status">Loading your wishlist…</div>
+  } @else if (products().length) {
     <div class="wishlist-grid">
       @for (product of products(); track product.id) {
         <article class="wishlist-card">
@@ -14,7 +19,7 @@
             <h3>{{ product.name }}</h3>
             <strong>{{ product.price | currency:'INR':'symbol':'1.0-0' }}</strong>
             <div class="wishlist-actions">
-              <button type="button" class="remove-button" (click)="remove(product.id)">Remove</button>
+              <button type="button" class="remove-button" (click)="remove(product.id)" [disabled]="wishlistPending(product.id)">Remove</button>
               <a routerLink="/products">Browse products</a>
             </div>
           </div>

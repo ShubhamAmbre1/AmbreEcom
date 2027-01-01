@@ -18,6 +18,7 @@ import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.sql.Timestamp;
@@ -59,11 +60,11 @@ public class OrdersService {
 
     public List<OrderDto> getOrders(Long userId, List<String> roles) {
         if (roles.get(0).contains("ADMIN")) {
-            return ordersRepo.findAll().stream()
+            return ordersRepo.findAll(Sort.by("orderDate").descending()).stream()
                     .map(this::toDto)
                     .toList();
         } else {
-            return ordersRepo.findByUserId(userId).stream()
+            return ordersRepo.findByUserUserId(userId, Sort.by("orderDate").descending()).stream()
                     .map(this::toDto)
                     .toList();
         }
@@ -160,28 +161,16 @@ public class OrdersService {
                 .map(item -> item.getProduct().getProductName())
                 .toList();
 
-        //Check if stock still available after payment. else order state to REFUND_REQUIRED and initiate refund process
-//        for(OrderItems item : order.getOrderItems()) {
-//            Products product = item.getProduct();
-//            Inventory inventory = product.getInventory();
-//            int quantity = item.getQuantity();
-//
-//            //Not enough stocks for
-//
-//
-//            if (inventory == null || inventory.getQuantity() < quantity) {
-//                order.setStatus("REFUND_REQUIRED");
-//                ordersRepo.save(order);
-//                throw new ResponseStatusException("Not enough stock for " + product.getProductName() + ". Refund initiated.");
-//            }
-//            inventory.setQuantity(inventory.getQuantity() - quantity);
-//        }
-
         if(!notEnoughStocks.isEmpty()) {
             order.setStatus(REFUND_REQUIRED);
             ordersRepo.save(order);
             throw new ResponseStatusException("Not enough stock for " + String.join(", ", notEnoughStocks) + ". Refund initiated.");
         }
+
+        order.getOrderItems().forEach(item -> {
+            Inventory inventory = item.getProduct().getInventory();
+            inventory.setQuantity(inventory.getQuantity() - item.getQuantity());
+        });
 
         order.setStatus(STATUS_CONFIRMED);
 
