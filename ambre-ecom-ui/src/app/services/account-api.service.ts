@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
 import { environment } from '../../environment';
 import { AuthService } from './auth.service';
 
@@ -28,13 +28,21 @@ export class AccountApiService {
   private readonly apiUrl = environment.apiUrl;
 
   getProfile(): Observable<ProfileDetails> {
+    const headers = this.authorizationHeaders();
+    if (!headers) {
+      return throwError(() => new Error('No active auth session'));
+    }
     return this.http.get<ProfileDetails>(
       `${this.apiUrl}/core/profile/details`,
-      { headers: this.authorizationHeaders() }
+      { headers }
     );
   }
 
   updateProfile(profile: Pick<ProfileDetails, 'fullName' | 'email' | 'phoneNumber' | 'address'>): Observable<string> {
+    const headers = this.authorizationHeaders();
+    if (!headers) {
+      return throwError(() => new Error('No active auth session'));
+    }
     const params = new HttpParams()
       .set('fullName', profile.fullName)
       .set('email', profile.email)
@@ -43,38 +51,50 @@ export class AccountApiService {
     return this.http.put(
       `${this.apiUrl}/core/profile/update`,
       null,
-      { headers: this.authorizationHeaders(), params, responseType: 'text' }
+      { headers, params, responseType: 'text' }
     );
   }
 
   getWishlist(): Observable<WishlistEntry[]> {
+    const headers = this.authorizationHeaders();
+    if (!headers) {
+      return throwError(() => new Error('No active auth session'));
+    }
     return this.http.get<WishlistEntry[]>(
       `${this.apiUrl}/core/wishlist`,
-      { headers: this.authorizationHeaders() }
+      { headers }
     );
   }
 
   addToWishlist(productId: number): Observable<string> {
+    const headers = this.authorizationHeaders();
+    if (!headers) {
+      return throwError(() => new Error('No active auth session'));
+    }
     const params = new HttpParams().set('productId', productId);
     return this.http.post(
       `${this.apiUrl}/core/wishlist`,
       null,
-      { headers: this.authorizationHeaders(), params, responseType: 'text' }
+      { headers, params, responseType: 'text' }
     );
   }
 
   removeFromWishlist(productId: number): Observable<string> {
+    const headers = this.authorizationHeaders();
+    if (!headers) {
+      return throwError(() => new Error('No active auth session'));
+    }
     const params = new HttpParams().set('productId', productId);
     return this.http.delete(
       `${this.apiUrl}/core/wishlist`,
-      { headers: this.authorizationHeaders(), params, responseType: 'text' }
+      { headers, params, responseType: 'text' }
     );
   }
 
-  private authorizationHeaders(): { Authorization: string } {
+  private authorizationHeaders(): { Authorization: string } | null {
     const accessToken = this.authService.getAccessToken();
     if (!accessToken) {
-      throw new Error('No active auth session');
+      return null;
     }
     return { Authorization: `Bearer ${accessToken}` };
   }

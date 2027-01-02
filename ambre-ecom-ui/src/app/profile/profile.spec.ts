@@ -70,4 +70,18 @@ describe('Profile', () => {
 
     expect(fixture.componentInstance.saved()).toBe(true);
   });
+
+  it('shows an error instead of remaining in the loading state without a saved session', () => {
+    localStorage.clear();
+
+    const fixture = TestBed.createComponent(Profile);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.loading()).toBe(false);
+    expect(fixture.nativeElement.textContent).toContain(
+      'Could not load your profile. Please try again.'
+    );
+    http.expectNone('http://localhost:8080/core/profile/details');
+    http.expectNone('http://localhost:8080/core/wishlist');
+  });
 });

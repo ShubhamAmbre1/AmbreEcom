@@ -36,6 +36,8 @@ describe('RegisterComponent', () => {
 
   it('shows the backend message when the user already exists', () => {
     component.registerForm.setValue({
+      fullName: 'Mandar Ambre',
+      email: 'mandar@example.com',
       username: 'mandar',
       password: 'm@123',
       confirmPassword: 'm@123'
@@ -43,6 +45,12 @@ describe('RegisterComponent', () => {
     component.onSubmit();
 
     const request = http.expectOne('http://localhost:8080/core/auth/register');
+    expect(request.request.body).toEqual({
+      fullName: 'Mandar Ambre',
+      email: 'mandar@example.com',
+      username: 'mandar',
+      password: 'm@123'
+    });
     request.flush({
       message: 'User already exists',
       isSuccess: false
@@ -53,6 +61,8 @@ describe('RegisterComponent', () => {
 
   it('shows the backend exception message', () => {
     component.registerForm.setValue({
+      fullName: 'Mandar Ambre',
+      email: 'mandar@example.com',
       username: 'mandar',
       password: 'm@123',
       confirmPassword: 'm@123'

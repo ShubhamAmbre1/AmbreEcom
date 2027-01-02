@@ -40,6 +40,8 @@ export class RegisterComponent {
   showPassword = false;
 
   registerForm = this.fb.nonNullable.group({
+    fullName: ['', Validators.required],
+    email: ['', [Validators.required, Validators.email]],
     username: ['', [
       Validators.required,
       Validators.minLength(3),

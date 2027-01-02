@@ -28,8 +28,13 @@ describe('AuthService', () => {
     localStorage.clear();
   });
 
-  it('posts the username and password registration request', () => {
-    authService.register({ username: 'mandar', password: 'm@123' }).subscribe(response => {
+  it('posts full name, email, username, and password when registering', () => {
+    authService.register({
+      fullName: 'Mandar Ambre',
+      email: 'mandar@example.com',
+      username: 'mandar',
+      password: 'm@123'
+    }).subscribe(response => {
       expect(response).toEqual({
         message: 'User Registered Successfully',
         isSuccess: true
@@ -39,6 +44,8 @@ describe('AuthService', () => {
     const request = http.expectOne('http://localhost:8080/core/auth/register');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
+      fullName: 'Mandar Ambre',
+      email: 'mandar@example.com',
       username: 'mandar',
       password: 'm@123'
     });

@@ -53,6 +53,8 @@ public class AuthService {
         try{
             user.setPassword(bCryptPasswordEncoder.encode(userDto.password()));
             user.setUsername(userDto.username());
+            user.setEmail(userDto.email());
+            user.setFullName(userDto.fullName());
             user.setRole("USER");
             userRepo.save(user);
 

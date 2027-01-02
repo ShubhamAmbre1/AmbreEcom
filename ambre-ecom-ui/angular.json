@@ -50,6 +50,14 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "docker": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environment.ts",
+                  "with": "src/environment.docker.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"

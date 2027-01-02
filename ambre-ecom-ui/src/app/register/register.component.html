@@ -35,6 +35,36 @@
 
         <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
           <div class="field-group">
+            <label for="register-full-name">Full name</label>
+            <input
+              id="register-full-name"
+              type="text"
+              autocomplete="name"
+              placeholder="Your full name"
+              formControlName="fullName"
+              [attr.aria-invalid]="registerForm.controls.fullName.touched && registerForm.controls.fullName.invalid"
+              aria-describedby="full-name-error">
+            @if (registerForm.controls.fullName.touched && registerForm.controls.fullName.invalid) {
+              <small id="full-name-error" class="field-error">Enter your full name.</small>
+            }
+          </div>
+
+          <div class="field-group">
+            <label for="register-email">Email address</label>
+            <input
+              id="register-email"
+              type="email"
+              autocomplete="email"
+              placeholder="you@example.com"
+              formControlName="email"
+              [attr.aria-invalid]="registerForm.controls.email.touched && registerForm.controls.email.invalid"
+              aria-describedby="register-email-error">
+            @if (registerForm.controls.email.touched && registerForm.controls.email.invalid) {
+              <small id="register-email-error" class="field-error">Enter a valid email address.</small>
+            }
+          </div>
+
+          <div class="field-group">
             <label for="register-username">Username</label>
             <input
               id="register-username"
