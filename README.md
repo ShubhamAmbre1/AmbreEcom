@@ -29,6 +29,6 @@ From this folder, run:
 docker compose up --build
 ```
 
-Open the frontend at `http://localhost:4200`. The API gateway is available at `http://localhost:8080`.
+Open the frontend at `http://localhost:4200`. The API gateway is available at `http://localhost:8080`. The Eureka server on `http://localhost:8761`
 
 Stop the containers with `Ctrl+C`, or run `docker compose down`.
