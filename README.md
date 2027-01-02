@@ -26,9 +26,9 @@ openssl pkey -in keys/private.pem -pubout -out keys/public.pem
 From this folder, run:
 
 ```bash
-docker compose up --build
+docker compose up -d --build
+docker compose down
 ```
 
 Open the frontend at `http://localhost:4200`. The API gateway is available at `http://localhost:8080`. The Eureka server on `http://localhost:8761`
 
-Stop the containers with `Ctrl+C`, or run `docker compose down`.
